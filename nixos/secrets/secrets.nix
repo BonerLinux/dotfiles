@@ -19,6 +19,7 @@ in
   # Shared across every workstation.
   "todoist-token.age".publicKeys = workstations;
   "gcalcli-client-secret.age".publicKeys = workstations;
+  "qbittorrent.age".publicKeys = workstations;
 
   # Google OAuth client registered as "TVs and Limited Input devices" --
   # the only client type that supports device-code login, which is what
