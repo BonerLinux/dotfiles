@@ -10,6 +10,8 @@
       ../../modules/nfs-server.nix
       ../../modules/samba-server.nix
       ../../modules/tank-backup.nix
+      ../../modules/tailscale.nix
+      ../../modules/launcher-services.nix
       ../../modules/quickemu.nix
       # ../../modules/vm-cyber-defence.nix  # temporarily disabled to free RAM for windows-11 install
       ../../modules/vm-windows-11.nix
@@ -28,6 +30,11 @@
     options = [ "nofail" "x-systemd.mount-timeout=5min" ];
   };
 
+  # Tank-mount guard: docker/k3s must not start against an unmounted
+  # /mnt/tank (2026-12-07 incident: containers came up on empty dirs).
+  # Was running but undeclared; declared 2026-12-17 preflight.
+  systemd.services.docker.unitConfig.RequiresMountsFor = "/mnt/tank";
+  systemd.services.k3s.unitConfig.RequiresMountsFor = "/mnt/tank";
   fileSystems."/mnt/backup" = {
     device = "/dev/disk/by-label/backup";
     fsType = "btrfs";

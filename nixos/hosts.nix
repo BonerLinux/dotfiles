@@ -23,6 +23,7 @@
   server = {
     ip = "192.168.1.2";
     user = "admin";
+    tailnetIp = "100.124.77.118";
   };
 
   router = {
