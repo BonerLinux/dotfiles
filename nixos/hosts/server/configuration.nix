@@ -59,10 +59,16 @@
   networking.firewall.extraCommands = ''
     iptables -I INPUT 1 -p tcp --dport 9100 -s 192.168.1.0/24 -j DROP
     iptables -I INPUT 1 -p tcp --dport 9100 -s 100.64.0.0/10 -j DROP
+    # ...but kubelet probes come from the host's own LAN IP; exempt it
+    # (inserted last at position 1, so it matches before the DROPs).
+    iptables -I INPUT 1 -p tcp --dport 9100 -s 192.168.1.2/32 -j ACCEPT
+    iptables -I INPUT 1 -p tcp --dport 9100 -s 100.124.77.118/32 -j ACCEPT
   '';
   networking.firewall.extraStopCommands = ''
     iptables -D INPUT -p tcp --dport 9100 -s 192.168.1.0/24 -j DROP || true
     iptables -D INPUT -p tcp --dport 9100 -s 100.64.0.0/10 -j DROP || true
+    iptables -D INPUT -p tcp --dport 9100 -s 192.168.1.2/32 -j ACCEPT || true
+    iptables -D INPUT -p tcp --dport 9100 -s 100.124.77.118/32 -j ACCEPT || true
   '';
   networking.firewall.allowedUDPPorts = [ 51820 ];
 
