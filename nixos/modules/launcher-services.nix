@@ -16,6 +16,7 @@ in
     description = "Launcher token server";
     after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
+    path = [ pkgs.python3 ];
     environment = {
       TOKEN_SECRETS_DIR = "/home/${username}/.launcher-secrets";
       TOKEN_SERVER_HOSTS = bindHosts;
@@ -33,6 +34,7 @@ in
     description = "Theme/wallpaper sync hub";
     after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
+    path = [ pkgs.python3 ];
     environment = {
       THEME_SYNC_HOSTS = bindHosts;
       THEME_SYNC_PORT = "8765";
