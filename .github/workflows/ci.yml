@@ -1,0 +1,43 @@
+name: CI lite
+
+# Dotfiles CI (audit item 4, 2026-12-17). Dotfiles is not on the self-hosted
+# Gitea, so this runs on GitHub once push auth from the server is fixed.
+# Until then the server's ci-lite timer runs the same checks daily
+# (platform repo: homelab/scripts/ci.sh --host), including the full
+# server-closure build, which is too heavy for hosted CI here.
+#
+# nixos/configuration.nix imports /etc/nixos/hardware-configuration.nix by
+# absolute path, so evaluation is --impure by design; the stub below stands
+# in for the real hardware scan on the hosted runner (eval only, no build).
+on:
+  push:
+    paths: ["nixos/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+jobs:
+  flake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v27
+      - name: Stub hardware-configuration for impure eval
+        run: |
+          sudo mkdir -p /etc/nixos
+          sudo tee /etc/nixos/hardware-configuration.nix >/dev/null <<'EOF'
+          { config, lib, pkgs, modulesPath, ... }: {
+            imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
+            boot.initrd.availableKernelModules = [ ];
+            fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
+            swapDevices = [ ];
+            nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+          }
+          EOF
+      - name: Flake check (no build, impure)
+        run: nix flake check --no-build --impure ./nixos
+      - name: Eval all host toplevels
+        run: |
+          for host in server laptop desktop; do
+            echo "== $host"
+            nix eval --impure --raw "./nixos#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+            echo
+          done
