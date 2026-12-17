@@ -2,7 +2,10 @@
 
 {
   services.openssh.enable = true;
-  services.openssh.settings.PasswordAuthentication = true;
+  # Key-only SSH (audit item 5, 2026-12-17). KbdInteractive must go too:
+  # with PAM it would otherwise still accept passwords.
+  services.openssh.settings.PasswordAuthentication = false;
+  services.openssh.settings.KbdInteractiveAuthentication = false;
   programs.ssh = {
     extraConfig = ''
 

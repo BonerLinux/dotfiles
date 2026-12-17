@@ -10,6 +10,7 @@
       ../../modules/nfs-server.nix
       ../../modules/samba-server.nix
       ../../modules/tank-backup.nix
+      ../../modules/storage-health.nix
       ../../modules/tailscale.nix
       ../../modules/launcher-services.nix
       ../../modules/quickemu.nix
@@ -50,6 +51,19 @@
 
   # Open necessary ports (already correct)
   networking.firewall.allowedTCPPorts = [ 80 443 5930 5931 ];
+  # node-exporter (k8s hostNetwork) listens on the LAN IP :9100
+  # unauthenticated. Prometheus scrapes from the pod CIDR and the
+  # exporter checks from localhost; drop LAN/tailnet sources
+  # (audit item 5). cloudflared metrics are bound to 127.0.0.1 in
+  # its own config instead.
+  networking.firewall.extraCommands = ''
+    iptables -I INPUT 1 -p tcp --dport 9100 -s 192.168.1.0/24 -j DROP
+    iptables -I INPUT 1 -p tcp --dport 9100 -s 100.64.0.0/10 -j DROP
+  '';
+  networking.firewall.extraStopCommands = ''
+    iptables -D INPUT -p tcp --dport 9100 -s 192.168.1.0/24 -j DROP || true
+    iptables -D INPUT -p tcp --dport 9100 -s 100.64.0.0/10 -j DROP || true
+  '';
   networking.firewall.allowedUDPPorts = [ 51820 ];
 
   # Add NAT and forwarding rules for WireGuard

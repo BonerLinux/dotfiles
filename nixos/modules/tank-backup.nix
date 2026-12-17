@@ -15,6 +15,9 @@
   # so after rebuilding the user timer can be disabled at leisure.
   systemd.services.tank-backup = {
     description = "Backup tank service state to /mnt/backup (platform tank-backup.sh)";
+    # Item 1 alerting glue: page ntfy if the system backup unit fails
+    # (the script also self-pages; this covers unit-level failures).
+    unitConfig.OnFailure = "tank-backup-failure-notify.service";
     path = with pkgs; [
       bash
       coreutils
@@ -32,6 +35,15 @@
       IOSchedulingClass = "idle";
       TimeoutStartSec = "4h";
       ExecStart = "/home/admin/.platform/homelab/scripts/tank-backup.sh";
+    };
+  };
+
+  systemd.services.tank-backup-failure-notify = {
+    description = "Publish ntfy alert when system tank-backup fails";
+    serviceConfig = {
+      Type = "oneshot";
+      User = "admin";
+      ExecStart = "/home/admin/.platform/homelab/scripts/ntfy-notify.sh 5 \"tank-backup FAILED\" \"tank-backup.service (system unit) failed on server. Check: systemctl status tank-backup.service\" rotating_light";
     };
   };
 

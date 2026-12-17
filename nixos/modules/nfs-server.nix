@@ -8,8 +8,10 @@
 
   # Export /mnt/users to your LAN
   services.nfs.server.exports = ''
-    /mnt/tank/files  ${hosts.lan}(rw,sync,no_subtree_check,insecure,no_root_squash)
-    /mnt/tank/files  ${hosts.tunnel}(rw,sync,no_subtree_check,insecure,no_root_squash)
+    # root_squash (audit item 5, was no_root_squash): LAN clients mount
+    # as rileyboughner (uid 1000), nothing needs root writes.
+    /mnt/tank/files  ${hosts.lan}(rw,sync,no_subtree_check,insecure,root_squash)
+    /mnt/tank/files  ${hosts.tunnel}(rw,sync,no_subtree_check,insecure,root_squash)
   '';
 
   # Firewall: allow NFS traffic (rpcbind + nfs)

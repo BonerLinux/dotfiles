@@ -9,7 +9,10 @@ in
 
 
     extraFlags = toString [
-      "--write-kubeconfig-mode=0644"
+      # 0640 root:kubectl, not 0644 world-readable cluster-admin
+      # (audit item 5). admin is in kubectl; dashboard reads as root.
+      "--write-kubeconfig-mode=0640"
+      "--write-kubeconfig-group=kubectl"
     ];
   };
 
