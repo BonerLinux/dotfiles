@@ -12,6 +12,10 @@
     # as rileyboughner (uid 1000), nothing needs root writes.
     /mnt/tank/files  ${hosts.lan}(rw,sync,no_subtree_check,insecure,root_squash)
     /mnt/tank/files  ${hosts.tunnel}(rw,sync,no_subtree_check,insecure,root_squash)
+    /mnt/tank/files  ${hosts.tailnet}(rw,sync,no_subtree_check,insecure,root_squash)
+    /mnt/tank/media/torrents/manual  ${hosts.lan}(rw,sync,no_subtree_check,insecure,root_squash)
+    /mnt/tank/media/torrents/manual  ${hosts.tunnel}(rw,sync,no_subtree_check,insecure,root_squash)
+    /mnt/tank/media/torrents/manual  ${hosts.tailnet}(rw,sync,no_subtree_check,insecure,root_squash)
   '';
 
   # Firewall: allow NFS traffic (rpcbind + nfs)

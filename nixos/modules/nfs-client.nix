@@ -1,20 +1,28 @@
 { config, pkgs, hosts, username, ... }:
+let
+  nfsOpts = [ "rw" "_netdev" "x-systemd.automount" "noauto" "nofail" "vers=4" "x-systemd.mount-timeout=60s" ];
+  server = "server.taila93a39.ts.net";
+in
 {
-
   fileSystems."/home/${username}/.vault" = {
-    device = "${hosts.server.ip}:/mnt/tank/files/obsidian";
+    device = "${server}:/mnt/tank/files/obsidian";
     fsType = "nfs";
-    options = [ "rw" "_netdev" "x-systemd.automount" "noauto" ];
+    options = nfsOpts;
   };
 
   fileSystems."/home/${username}/Documents" = {
-    device = "${hosts.server.ip}:/mnt/tank/files/Documents";
+    device = "${server}:/mnt/tank/files/Documents";
     fsType = "nfs";
-    options = [ "rw" "_netdev" "x-systemd.automount" "noauto" "vers=4" ];
+    options = nfsOpts;
+  };
+
+  fileSystems."/home/${username}/Torrents" = {
+    device = "${server}:/mnt/tank/media/torrents/manual";
+    fsType = "nfs";
+    options = nfsOpts;
   };
 
   environment.systemPackages = with pkgs; [
     nfs-utils
   ];
-
 }
