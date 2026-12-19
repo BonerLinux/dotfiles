@@ -21,6 +21,7 @@
 #   ha-token         -> homeAssistantToken
 #   todoist-token    -> todoistToken
 #   jellyfin-api-key -> jellyfinApiKey
+#   loom-app-password -> loomAppPassword
 # Missing or empty files are simply omitted from the response — a device
 # keeps whatever it already has for that token. NOTHING secret is ever
 # logged: request logs carry method + path + status only, never a body.
@@ -42,6 +43,7 @@ TOKEN_FILES = {
     "ha-token": "homeAssistantToken",
     "todoist-token": "todoistToken",
     "jellyfin-api-key": "jellyfinApiKey",
+    "loom-app-password": "loomAppPassword",
 }
 
 
