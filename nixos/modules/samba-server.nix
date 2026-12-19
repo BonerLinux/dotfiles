@@ -15,7 +15,7 @@
       };
 
       files = {
-        path = "/mnt/tank/files";
+        path = "/mnt/tank/files/rileyboughner";
         browseable = "yes";
         "read only" = "no";
         "guest ok" = "no";

@@ -5,13 +5,13 @@ let
 in
 {
   fileSystems."/home/${username}/.vault" = {
-    device = "${server}:/mnt/tank/files/obsidian";
+    device = "${server}:/mnt/tank/files/rileyboughner/obsidian";
     fsType = "nfs";
     options = nfsOpts;
   };
 
   fileSystems."/home/${username}/Documents" = {
-    device = "${server}:/mnt/tank/files/Documents";
+    device = "${server}:/mnt/tank/files/rileyboughner/Documents";
     fsType = "nfs";
     options = nfsOpts;
   };
